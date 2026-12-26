@@ -20,7 +20,15 @@ faz mal ao sistema:
 - Cada fase tem uma **porta secreta** roxa com ★ escondida, que leva a uma
   fase bônus fora do mapa. Saindo dela, você volta ao mesmo ponto com
   **+500 pontos** — o placar final mostra quantos segredos foram achados
-  (x de 8).
+  (x de 9).
+- Na fase **Sobrecarga**, pule e bata a cabeça no **cubo do cone** flutuante:
+  o **raio ⚡ sai correndo** e some em poucos segundos. Pegue ele para virar
+  **Super B-Linux por 8 segundos** — cabeça amarela brilhando, destruindo
+  vírus e spam só de encostar. Sem o raio, atravessar as hordas é bem difícil!
+- Cada fase tem um **tempo** para concluir: termine antes de o cronômetro
+  zerar e ganhe **bônus de pontos** pelo tempo que sobrar.
+- As fases **desbloqueiam aos poucos**: só a primeira começa aberta, e cada
+  fase concluída abre a próxima. O progresso fica salvo no navegador.
 
 ## As fases
 
@@ -72,6 +80,12 @@ perigo no ar.
 O coração do sistema guarda o chefão final: o Vírus Supremo. Vença para
 limpar o computador de vez!
 
+### Fase 9 · Sobrecarga
+
+A fase do super poder: bata a cabeça nos cubos do cone, corra atrás do raio
+antes que ele suma e atravesse as hordas de vírus e spam como Super B-Linux,
+com a cabeça amarela brilhando. Se perder o raio... boa sorte!
+
 ## Controles
 
 - **Setas ou A/D** — andar
@@ -79,7 +93,7 @@ limpar o computador de vez!
   para descer)
 - **↓** — descer rápido voando
 - **X** — atirar (com o poder da atualização)
-- **1–8** — escolher a fase na tela inicial
+- **1–9** — escolher uma fase já desbloqueada na tela inicial
 - No celular, use os botões na tela (vire o aparelho deitado)
 
 ## Licença

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>B-Linux — 8 fases + portas secretas</title>
+<title>B-Linux — 9 fases + portas secretas</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root{
@@ -28,13 +28,13 @@
 
   /* ---------- HUD ---------- */
   .hud{
-    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+    display:flex; flex-wrap:wrap; gap:7px; align-items:stretch;
     margin-bottom:10px;
   }
   .stat{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--line); border-radius:12px;
-    padding:7px 12px; min-height:46px;
+    padding:7px 10px; min-height:46px;
     display:flex; flex-direction:column; justify-content:center;
   }
   .stat .k{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; }
@@ -43,11 +43,18 @@
   .stat .v .heart.off{ color:#33506b; }
   #powerStat.on{ border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset, 0 0 18px rgba(55,224,122,.25); }
   #powerStat.on .v{ color:var(--green); }
+  #powerStat.super{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset, 0 0 22px rgba(255,201,60,.55); }
+  #powerStat.super .v{ color:var(--amber); }
+  #timeStat.danger{ border-color:var(--red); box-shadow:0 0 0 1px var(--red) inset, 0 0 18px rgba(255,90,110,.45); animation:timeblink .5s steps(2,start) infinite; }
+  #timeStat.danger .v{ color:var(--red); }
+  #timeStat.paused .v{ color:var(--cyan); }
+  #timeStat.danger.paused{ animation:none; }
+  @keyframes timeblink{ 50%{ box-shadow:0 0 0 1px var(--red) inset, 0 0 4px rgba(255,90,110,.15); } }
   .hud .spacer{ flex:1 1 auto; }
   .iconbtn{
     background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--line); color:var(--ink); border-radius:12px;
-    min-width:52px; min-height:46px; font-size:19px; cursor:pointer; padding:0 12px;
+    min-width:48px; min-height:46px; font-size:19px; cursor:pointer; padding:0 8px;
   }
   .iconbtn:active{ transform:translateY(1px); }
 
@@ -66,7 +73,7 @@
     padding:10px 18px; z-index:5; overflow-y:auto;
   }
   .overlay.hidden{ display:none; }
-  .card{ display:flex; gap:22px; align-items:center; max-width:860px; width:100%; margin:auto; }
+  .card{ display:flex; gap:22px; align-items:center; max-width:940px; width:100%; margin:auto; }
   .card .txt{ flex:1 1 420px; min-width:0; }
   .card img.hero{
     flex:0 0 auto; width:min(210px,32vw); aspect-ratio:688/1024; object-fit:cover;
@@ -76,18 +83,18 @@
   .kicker{
     display:inline-block; font-family:ui-monospace, "Cascadia Mono", Consolas, monospace;
     color:var(--green); background:rgba(55,224,122,.1); border:1px solid rgba(55,224,122,.45);
-    padding:3px 10px; border-radius:999px; font-size:12.5px; font-weight:700; margin-bottom:7px;
+    padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; margin-bottom:5px;
   }
   h1{
-    margin:0 0 4px; font-size:clamp(36px,5vw,44px); line-height:.95; letter-spacing:.01em;
+    margin:0 0 4px; font-size:clamp(36px,5vw,40px); line-height:.95; letter-spacing:.01em;
     font-weight:900; font-style:italic;
   }
   h1 .b{ color:var(--green); text-shadow:0 0 26px rgba(55,224,122,.55); }
-  .sub{ margin:0 0 8px; color:var(--muted); font-size:clamp(13.5px,2vw,15px); line-height:1.4; max-width:52ch; }
-  .rules{ display:grid; gap:3px; margin:0 0 9px; padding:0; list-style:none; font-size:12.5px; }
-  .rules li{ display:flex; gap:10px; align-items:flex-start; line-height:1.35; }
+  .sub{ margin:0 0 6px; color:var(--muted); font-size:clamp(13.5px,2vw,14.5px); line-height:1.4; max-width:66ch; }
+  .rules{ display:grid; gap:2px; margin:0 0 7px; padding:0; list-style:none; font-size:12px; }
+  .rules li{ display:flex; gap:10px; align-items:flex-start; line-height:1.32; }
   .chip{
-    flex:0 0 auto; width:23px; height:23px; border-radius:8px; display:grid; place-items:center;
+    flex:0 0 auto; width:21px; height:21px; border-radius:8px; display:grid; place-items:center;
     font-family:ui-monospace, Consolas, monospace; font-weight:900; font-size:13px; margin-top:1px;
   }
   .chip.prog{ background:#2b6cff; color:#fff; }
@@ -96,15 +103,17 @@
   .chip.goal{ background:var(--amber); color:#3a2700; }
   .chip.secret{ background:#7b2ff7; color:#ffd7ff; }
   .chip.cloud{ background:#39d5f0; color:#04303d; font-size:16px; }
+  .chip.bolt{ background:#ffc93c; color:#3a2700; }
+  .chip.time{ background:#ff5a6e; color:#fff; }
   .bigbtn{
     appearance:none; border:0; cursor:pointer;
     background:linear-gradient(180deg,#4df08c,#17b85c); color:#04160b;
     font-size:17px; font-weight:900; letter-spacing:.02em;
-    padding:10px 30px; border-radius:14px; min-height:46px;
+    padding:9px 28px; border-radius:14px; min-height:44px;
     box-shadow:0 10px 28px rgba(23,184,92,.45), inset 0 1px 0 rgba(255,255,255,.5);
   }
   .bigbtn:active{ transform:translateY(2px); }
-  .keys{ margin:6px 0 0; color:var(--muted); font-size:12.5px; line-height:1.5; }
+  .keys{ margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
   kbd{
     font-family:ui-monospace, Consolas, monospace; font-size:12px; color:var(--ink);
     background:#12314e; border:1px solid var(--line); border-bottom-width:3px;
@@ -115,22 +124,35 @@
 
   /* ---------- Seletor de fases ---------- */
   .levels{
-    display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 10px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:0 0 8px;
   }
   .lvlbtn{
     appearance:none; cursor:pointer; text-align:left;
     background:rgba(11,33,54,.82); color:var(--ink);
-    border:1px solid var(--line); border-radius:12px; padding:5px 10px; min-height:38px;
+    border:1px solid var(--line); border-radius:12px; padding:4px 9px; min-height:36px;
     font-family:inherit;
   }
-  .lvlbtn b{ display:block; font-size:13px; font-weight:900; line-height:1.2; }
-  .lvlbtn span{ display:block; font-size:11px; color:var(--muted); line-height:1.3; margin-top:2px; }
+  .lvlbtn b{ display:block; font-size:12.5px; font-weight:900; line-height:1.2; }
+  .lvlbtn span{ display:block; font-size:10.5px; color:var(--muted); line-height:1.3; margin-top:1px; }
   .lvlbtn.sel{
     border-color:var(--green); background:rgba(23,184,92,.18);
     box-shadow:0 0 0 1px var(--green) inset, 0 0 16px rgba(55,224,122,.22);
   }
   .lvlbtn.sel span{ color:#b9f4d2; }
   .lvlbtn:active{ transform:translateY(1px); }
+  .lvlbtn.locked{ opacity:.42; cursor:not-allowed; filter:grayscale(.7); }
+  .lvlbtn.locked:active{ transform:none; }
+  #gameTitle{ user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  #testToast{
+    position:fixed; left:50%; top:max(14px, env(safe-area-inset-top,0px));
+    transform:translateX(-50%) translateY(-8px); z-index:80;
+    background:linear-gradient(180deg,#ffd95e,#ffc93c); color:#3a2700;
+    border:1px solid #ffe9a8; border-radius:999px; padding:10px 18px;
+    font-size:15px; font-weight:900; text-align:center; max-width:92vw;
+    box-shadow:0 14px 36px rgba(0,0,0,.5), 0 0 24px rgba(255,201,60,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+  }
+  #testToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
   /* ---------- Controles touch ---------- */
   .touch{
@@ -206,7 +228,7 @@
     h1{ font-size:40px; }
     .sub{ font-size:13.5px; margin-bottom:8px; }
     .rules{ font-size:12.5px; gap:5px; margin-bottom:10px; }
-    .levels{ grid-template-columns:repeat(4,1fr); margin-bottom:12px; }
+    .levels{ grid-template-columns:repeat(3,1fr); margin-bottom:12px; }
     .lvlbtn{ min-height:46px; padding:7px 9px; }
     .lvlbtn b{ font-size:13px; }
     .keys{ display:none; }
@@ -214,6 +236,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .tbtn, .bigbtn, .iconbtn{ transition:none; }
+    #timeStat.danger{ animation:none; }
   }
 </style>
 </head>
@@ -221,7 +244,8 @@
 <div class="wrap">
 
   <div class="hud" aria-label="Placar do jogo">
-    <div class="stat"><span class="k">Fase</span><span class="v" id="hudLevel">1 de 8</span></div>
+    <div class="stat"><span class="k">Fase</span><span class="v" id="hudLevel">1 de 9</span></div>
+    <div class="stat" id="timeStat"><span class="k">Tempo ⏱</span><span class="v" id="hudTime">2:00</span></div>
     <div class="stat"><span class="k">Vidas</span><span class="v" id="hudLives"></span></div>
     <div class="stat"><span class="k">Programas</span><span class="v" id="hudProg">0</span></div>
     <div class="stat"><span class="k">Bits</span><span class="v" id="hudBits">0</span></div>
@@ -241,15 +265,17 @@
     <div class="overlay" id="overlay">
       <div class="card">
         <div class="txt">
-          <span class="kicker" id="overlayKicker">&gt;_ 8 fases + portas secretas · escolha por onde começar</span>
-          <h1><span class="b">B</span>-LINUX</h1>
+          <span class="kicker" id="overlayKicker">&gt;_ 9 fases + portas secretas · conclua uma fase para abrir a próxima 🔓</span>
+          <h1 id="gameTitle"><span class="b">B</span>-LINUX</h1>
           <p class="sub" id="overlaySub">O pinguim do BigLinux entrou no computador para limpar o sistema. Atravesse a placa-mãe, instale programas, pegue atualizações e detone os vírus até o servidor!</p>
           <ul class="rules" id="overlayRules">
             <li><span class="chip prog">&gt;_</span><span><b>Programas</b> fazem o B-Linux <b>evoluir e crescer</b> — a cada 2, ele sobe de nível.</span></li>
             <li><span class="chip upd">↑</span><span><b>Atualização</b> libera o visual herói com <b>blaster</b>: atire nos vírus!</span></li>
             <li><span class="chip vir">✕</span><span>Se um <b>vírus encostar</b> nele, perde o poder e <b>volta ao tamanho inicial</b>. Pequeno de novo, perde uma vida. Pular em cima do vírus também funciona.</span></li>
             <li><span class="chip secret">★</span><span><b>Portas secretas</b> com estrela levam a <b>fases bônus fora do mapa</b>, cheias de bits. Tem uma escondida em cada fase — procure!</span></li>
-            <li><span class="chip cloud">☁</span><span>São <b>8 fases</b>: em algumas ele só passa <b>voando na nuvem</b> — segure pular para subir, solte para descer. No fim espera o <b>Vírus Supremo</b>!</span></li>
+            <li><span class="chip cloud">☁</span><span>São <b>9 fases</b>: em algumas ele só passa <b>voando na nuvem</b> — segure pular para subir, solte para descer. As fases <b>abrem uma a uma</b>, conforme você vai passando 🔓.</span></li>
+            <li><span class="chip time">⏱</span><span>Cada fase tem <b>tempo para terminar</b>: se zerar, perde 1 vida e recomeça a fase. Tempo que sobrar vira <b>bônus de pontos</b> — e na fase secreta o relógio pausa ★.</span></li>
+            <li><span class="chip bolt">⚡</span><span>Na fase 9, <b>Sobrecarga</b>, o cubo do cone <b>flutua</b>: <b>pule e bata a cabeça nele por baixo</b> e o raio sai <b>correndo</b> e some em 3,5s! Pegue e vire <b>Super B-Linux</b> por 8 segundos: cabeça amarela brilhando e vírus destruídos ao encostar.</span></li>
           </ul>
           <div class="levels" id="levelSelect" role="group" aria-label="Escolha a fase"></div>
           <div class="finalstats" id="finalStats" hidden></div>
@@ -258,7 +284,7 @@
             <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> andar ·
             <kbd>Espaço</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> pular ·
             <kbd>X</kbd> ou <kbd>F</kbd> atirar (com poder) ·
-            <kbd>↓</kbd>/<kbd>S</kbd> descer (voo) · <kbd>1</kbd>–<kbd>8</kbd> fase ·
+            <kbd>↓</kbd>/<kbd>S</kbd> descer (voo) · <kbd>1</kbd>–<kbd>9</kbd> fase (já aberta) ·
             <kbd>P</kbd> pausar
           </p>
         </div>
@@ -278,6 +304,8 @@
     </div>
   </div>
 
+  <div id="testToast" role="status" aria-live="polite" hidden></div>
+
   <p class="rotate-hint">📱 Vire o celular deitado para jogar com a tela bem maior!</p>
 
   <div class="legend">
@@ -291,6 +319,9 @@
     <span>Na fase 4, derrote o <b>Vírus Rei 👑</b>; na fase 8, o <b>Vírus Supremo</b>, ainda maior!</span>
     <span><span class="dot" style="background:#7b2ff7"></span><b>Porta com ★</b> = fase secreta fora do mapa (uma por fase!)</span>
     <span><span class="dot" style="background:#39d5f0;border-radius:50%"></span><b>Fases 5 e 7</b> = só voando na nuvem: segure pular p/ subir, solte p/ descer</span>
+    <span><span class="dot" style="background:#ff5a6e"></span><b>⏱ Tempo</b> no topo: zerar custa 1 vida e recomeça a fase; a sobra vira bônus (+10/s)</span>
+    <span><span class="dot" style="background:#ff8a1e"></span><b>Cubo do cone</b> (fase 9) = flutua: pule e bata a cabeça por baixo, o raio foge correndo, pegue antes de sumir p/ virar Super B-Linux por 8s</span>
+    <span>🔒 Fase travada abre ao <b>concluir a anterior</b> — o progresso fica salvo no navegador.</span>
   </div>
 </div>
 
@@ -316,7 +347,7 @@ var LEVELS = [
 {
   name:"Dentro do Sistema", short:"a placa-mãe",
   desc:"Fase 1 · Dentro do Sistema — atravesse a placa-mãe, instale programas, pegue atualizações e detone os vírus até o servidor!",
-  goalLabel:"SERVIDOR", worldW:5320, checkpointX:2680, goalX:5100,
+  goalLabel:"SERVIDOR", time:120, worldW:5320, checkpointX:2680, goalX:5100,
   secretDoor:{x:690, y:282, secret:0, name:"Pasta Oculta"},
   theme:{ bg:["#0a2c4a","#0a3d4d","#07301f"], ground:["#0e5c38","#0a452b","#052417"],
           top:"#37e07a", accent:"#37e07a", signText:"#7dffb0",
@@ -348,7 +379,7 @@ var LEVELS = [
 {
   name:"A Rede", short:"nuvens e spam",
   desc:"Fase 2 · A Rede — pule nas nuvens, pegue carona nas plataformas que se mexem e desvie do spam voador até o roteador!",
-  goalLabel:"ROTEADOR", worldW:5900, checkpointX:2580, goalX:5600,
+  goalLabel:"ROTEADOR", time:130, worldW:5900, checkpointX:2580, goalX:5600,
   secretDoor:{x:5400, y:282, secret:1, name:"Cache Secreto"},
   theme:{ bg:["#1b1040","#12305e","#062a3a"], ground:["#0b4a63","#083a52","#04222f"],
           top:"#39d5f0", accent:"#39d5f0", signText:"#a8e6ff",
@@ -381,7 +412,7 @@ var LEVELS = [
 {
   name:"O HD Cheio", short:"setores e ransomware",
   desc:"Fase 3 · O HD Cheio — libere espaço entre setores corrompidos e cuidado: o ransomware pula atrás de você. Chegue ao backup!",
-  goalLabel:"BACKUP", worldW:6100, checkpointX:2520, goalX:5900,
+  goalLabel:"BACKUP", time:140, worldW:6100, checkpointX:2520, goalX:5900,
   secretDoor:{x:2120, y:282, secret:2, name:"Terminal Escondido"},
   theme:{ bg:["#2a1608","#3a2410","#1c1206"], ground:["#6b4514","#4f320d","#2a1a05"],
           top:"#ffc93c", accent:"#ffc93c", signText:"#ffe1a0",
@@ -414,7 +445,7 @@ var LEVELS = [
 {
   name:"Núcleo do Vírus", short:"o Vírus Rei 👑",
   desc:"Fase 4 · Núcleo do Vírus — pegue a atualização, enfrente o Vírus Rei e abra o firewall para limpar o servidor de vez!",
-  goalLabel:"SERVIDOR", worldW:5800, checkpointX:4480, goalX:5500, boss:true, firewallX:5360,
+  goalLabel:"SERVIDOR", time:180, worldW:5800, checkpointX:4480, goalX:5500, boss:true, firewallX:5360,
   secretDoor:{x:4100, y:276, secret:3, name:"Backup Oculto"},
   theme:{ bg:["#2b0714","#3d0a24","#160410"], ground:["#4a1030","#340a22","#1c0512"],
           top:"#ff5a6e", accent:"#ff5a6e", signText:"#ffb3c0",
@@ -445,7 +476,7 @@ var LEVELS = [
 {
   name:"Voo na Nuvem", short:"voando na nuvem ☁", fly:true,
   desc:"Fase 5 · Voo na Nuvem — aqui só passa voando! Segure pular para subir na nuvem, solte para descer, desvie do spam e chegue ao servidor da nuvem!",
-  goalLabel:"NUVEM", worldW:5600, checkpointX:2880, goalX:5280,
+  goalLabel:"NUVEM", time:140, worldW:5600, checkpointX:2880, goalX:5280,
   secretDoor:{x:2100, y:150, secret:0, name:"Nuvem Oculta"},
   theme:{ bg:["#0b2a5e","#155e8a","#0a3d5c"], ground:["#1a6a9c","#124e75","#082f49"],
           top:"#a8e6ff", accent:"#39d5f0", signText:"#dff4ff",
@@ -476,7 +507,7 @@ var LEVELS = [
 {
   name:"Memória RAM", short:"chips e plataformas",
   desc:"Fase 6 · Memória RAM — atravesse os chips de memória, pegue carona nas plataformas que se mexem e libere a RAM até a CPU!",
-  goalLabel:"CPU", worldW:6100, checkpointX:2520, goalX:5900,
+  goalLabel:"CPU", time:140, worldW:6100, checkpointX:2520, goalX:5900,
   secretDoor:{x:4610, y:282, secret:1, name:"Memória Escondida"},
   theme:{ bg:["#062a2a","#0a3d4d","#101a3d"], ground:["#0e5c5c","#0a4545","#052424"],
           top:"#2ee6c8", accent:"#2ee6c8", signText:"#b8fff2",
@@ -509,7 +540,7 @@ var LEVELS = [
 {
   name:"Tempestade de Dados", short:"voo na tempestade ☁", fly:true,
   desc:"Fase 7 · Tempestade de Dados — voo difícil na tempestade: spam rápido, vírus voadores e nuvens que se mexem. Segure pular, solte para descer e chegue à antena!",
-  goalLabel:"ANTENA", worldW:6200, checkpointX:3180, goalX:5880,
+  goalLabel:"ANTENA", time:150, worldW:6200, checkpointX:3180, goalX:5880,
   secretDoor:{x:2050, y:130, secret:2, name:"Atalho Secreto"},
   theme:{ bg:["#12082b","#1d2a5e","#0a1a3d"], ground:["#2a3a6b","#1d2a52","#0d1633"],
           top:"#a06bff", accent:"#a06bff", signText:"#e3d4ff",
@@ -541,7 +572,7 @@ var LEVELS = [
 {
   name:"Kernel Final", short:"o Vírus Supremo 👑",
   desc:"Fase 8 · Kernel Final — pegue a atualização e enfrente o Vírus Supremo, ainda maior que o Vírus Rei, para limpar o servidor de vez!",
-  goalLabel:"SERVIDOR", worldW:6100, checkpointX:4480, goalX:5720, firewallX:5520,
+  goalLabel:"SERVIDOR", time:210, worldW:6100, checkpointX:4480, goalX:5720, firewallX:5520,
   secretDoor:{x:4100, y:276, secret:3, name:"Cofre do Kernel"},
   boss:{name:"VÍRUS SUPREMO", x:5050, w:150, h:150, hp:20, min:4720, max:5360,
         activateX:4660, speed:84, enrageSpeed:128, jumpVx:235, enrageJumpVx:290,
@@ -570,6 +601,50 @@ var LEVELS = [
     ["virus",920,850,1030,76],["bug",1520,1440,1640,118],["spam",2020,1940,2140,94,290],
     ["ransomware",2720,2640,2840,80],["virus",3220,3140,3340,88],["spam",3600,3520,3720,96,285],
     ["bug",3980,3900,4080,128],["spam",4320,4240,4420,100,280]
+  ]
+},
+{
+  name:"Sobrecarga", short:"o cubo do cone ⚡",
+  desc:"Fase 9 · Sobrecarga — pule e bata a cabeça no cubo do cone flutuante e o raio sai correndo: pegue o ⚡ antes que ele suma para virar Super B-Linux por 8 segundos e atravessar as hordas destruindo tudo ao encostar. Sem o raio, é bem difícil!",
+  goalLabel:"GERADOR", time:210, worldW:7440, checkpointX:3020, goalX:7080,
+  secretDoor:{x:3300, y:276, secret:0, name:"Bateria Oculta"},
+  lightning:[1180,3620,5420],
+  theme:{ bg:["#141033","#1d2a5e","#0a1430"], ground:["#2a3a6b","#1d2a52","#0d1633"],
+          top:"#ffc93c", accent:"#ffc93c", signText:"#ffe9a8",
+          binary:"rgba(255,217,102,0.14)", deco:"storm" },
+  grounds:[[-60,2960],[2980,1820],[4880,1620],[6580,860]],
+  platforms:[
+    [380,362,160,"chip"],[620,282,150,"window"],
+    [1650,250,140,"chip"],[2250,250,140,"window"],
+    [3260,276,160,"window"],[3440,358,150,"chip"],[4150,250,140,"chip"],
+    [5180,282,150,"window"],[5750,250,140,"chip"],
+    [6760,358,160,"window"],[6920,282,150,"chip"]
+  ],
+  blocks:[[760,332,"update"],[3320,332,"heart"],[4920,332,"program"]],
+  signs:[[240,"Pule! Bata a cabeça","no cubo do cone ⚡"],
+         [3100,"Checkpoint!","respire…"],
+         [5000,"Respire…","o último raio vem aí"],
+         [6680,"O gerador","logo ali →"]],
+  hazards:[[1980,84],[4320,84],[6120,84]],
+  programs:[[672,226],[3492,302],[5232,226],[6972,226]],
+  updates:[[980,398],[4940,398],[6600,398]],
+  hearts:[[4740,412],[7000,412]],
+  bits:[[300,404,4,44,0],[1500,380,5,46,1],[2100,380,5,46,1],[2620,404,4,44,0],
+        [3900,380,5,46,1],[4480,404,4,44,0],[5650,380,5,46,1],[6280,404,4,44,0]],
+  enemies:[
+    ["virus",620,560,700,70],["spam",900,840,960,80,250],
+    ["virus",1580,1520,1660,78],["spam",1700,1640,1780,90,240],
+    ["bug",1820,1760,1900,118],["spam",1960,1900,2040,95,322],
+    ["ransomware",2120,2060,2200,76],["virus",2280,2220,2360,86],
+    ["spam",2420,2360,2500,105,268],["bug",2560,2500,2640,126],
+    ["spam",2680,2620,2760,100,330],["virus",2800,2740,2860,90],
+    ["virus",4020,3960,4100,84],["spam",4160,4100,4240,100,320],
+    ["bug",4360,4300,4440,124],["ransomware",4500,4440,4580,80],
+    ["spam",4620,4560,4700,108,268],["virus",4720,4660,4780,92],
+    ["virus",5820,5760,5900,88],["bug",5960,5900,6040,128],
+    ["spam",6080,6020,6160,104,322],["ransomware",6220,6160,6300,84],
+    ["spam",6340,6280,6420,110,268],["bug",6430,6380,6460,132],
+    ["virus",6820,6760,6900,90],["spam",6980,6940,7040,96,340]
   ]
 }
 ];
@@ -722,7 +797,7 @@ function buildLevel(spec, nameOverride){
     name:nameOverride || spec.name, desc:spec.desc, goalLabel:spec.goalLabel,
     worldW:spec.worldW, checkpointX:spec.checkpointX, goalX:spec.goalX,
     firewallX:spec.firewallX||0, theme:spec.theme,
-    fly:!!spec.fly, secret:!!spec.secret,
+    fly:!!spec.fly, secret:!!spec.secret, timeLimit:spec.time || 120,
     secretDoor:spec.secretDoor ? {x:spec.secretDoor.x, y:spec.secretDoor.y,
       secret:spec.secretDoor.secret, name:spec.secretDoor.name, used:false} : null,
     exitDoor:spec.exitDoor ? {x:spec.exitDoor.x, y:spec.exitDoor.y} : null,
@@ -739,6 +814,14 @@ function buildLevel(spec, nameOverride){
     signs:spec.signs.map(function(s){ return {x:s[0], text:[s[1], s[2]]}; }),
     hazards:spec.hazards.map(function(h){ return {x:h[0], y:GROUND_Y-22, w:h[1], h:22}; }),
     items:buildItems(spec),
+    /* cubo do cone: FLUTUA acima do pinguim (base na mesma altura
+       dos blocos "?", GROUND_Y-84) — andar por baixo não encosta em
+       nenhum tamanho; só quebra com a cabeçada no pulo, por baixo.
+       Aí o raio sai correndo pelo chão. */
+    lightning:(spec.lightning || []).map(function(bx, i){
+      return { x:bx, y:GROUND_Y-140, homeX:bx, w:56, h:56,
+               mode:"cube", coneCube:true, t:0, phase:i*2.1, vx:0, vy:0, hopT:0 };
+    }),
     enemies:buildEnemies(spec),
     boss:spec.boss ? makeBoss(spec.boss === true ? {} : spec.boss) : null
   };
@@ -749,6 +832,24 @@ var STAGE_SIZES = [{w:34,h:44},{w:43,h:57},{w:52,h:70}];
 var STAGE_NAMES = ["Pinguim","Instalado","Turbinado"];
 var state, player, level, items, enemies, shots, particles, floaters, camX, keys, timeMs;
 var selectedLevel = 0, snapshot = null, savedMain = null;
+/* fases abrem uma a uma: só a 1 no começo, concluir libera a próxima.
+   O progresso fica salvo no navegador para não perder ao fechar. */
+var UNLOCK_KEY = "b-linux-fases-abertas";
+function loadUnlocked(){
+  try{
+    var n = parseInt(window.localStorage.getItem(UNLOCK_KEY), 10);
+    if(n >= 1) return Math.min(LEVELS.length, n);
+  }catch(e){}
+  return 1;
+}
+var unlockedLevels = loadUnlocked();
+function unlockUpTo(completedIdx){
+  var target = Math.min(LEVELS.length, completedIdx + 2);
+  if(target > unlockedLevels){
+    unlockedLevels = target;
+    try{ window.localStorage.setItem(UNLOCK_KEY, String(unlockedLevels)); }catch(e){}
+  }
+}
 
 function newPlayer(){
   return {
@@ -768,6 +869,9 @@ function loadLevel(idx, takeSnapshot){
   level = buildLevel(LEVELS[idx]);
   items = level.items; enemies = level.enemies;
   shots = []; particles = []; floaters = [];
+  state.superT = 0;
+  state.timeLeft = level.timeLimit;
+  state.lastTickSec = 999;
   camX = 0;
   var s = STAGE_SIZES[stage()];
   player.x = 90; player.w = s.w; player.h = s.h; player.y = GROUND_Y - s.h;
@@ -785,7 +889,8 @@ function resetCampaign(){
     mode:"ready", levelIndex:selectedLevel, secretIndex:-1, secretsFound:0,
     lives:3, programs:0, evoPoints:0,
     bits:0, score:0, power:false, kills:0, checkpoint:false,
-    elapsed:0, shake:0, bannerT:0, lastBonusLife:false
+    elapsed:0, shake:0, bannerT:0, lastBonusLife:false, superT:0,
+    timeLeft:0, lastTickSec:999, lastTimeBonus:0, lastTimeLeft:0, overReason:null
   };
   player = newPlayer();
   keys = {left:false,right:false,jump:false,shoot:false,down:false};
@@ -851,6 +956,11 @@ function exitSecret(){
   camX = clamp(player.x - VW*0.38, 0, Math.max(0, level.worldW - VW));
   burst(player.x+player.w/2, player.y+player.h/2, "#ffc93c", 30, 320);
   floater(player.x+player.w/2, player.y-20, "Segredo concluído! +500 ★", "#ffc93c");
+  /* voltou do segredo com o relógio no fim: um fôlego para continuar */
+  if(state.timeLeft < 10){
+    state.timeLeft = 10; state.lastTickSec = 10;
+    floater(player.x+player.w/2, player.y-46, "⏱ Tempo extra!", "#39d5f0");
+  }
   sfx.checkpoint();
   updateHUD();
 }
@@ -864,6 +974,19 @@ function setStageSize(){
 
 /* ================= HUD / OVERLAY ================= */
 var el = function(id){ return document.getElementById(id); };
+function fmtTime(sec){
+  var s = Math.ceil(Math.max(0, sec));
+  return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2);
+}
+function levelDesc(lv){
+  return lv.desc + " ⏱ Você tem " + fmtTime(lv.time || 120) + " para concluir a fase!";
+}
+function updateTimeHUD(){
+  var t = Math.max(0, state.timeLeft || 0);
+  el("hudTime").textContent = fmtTime(t) + (state.secretIndex >= 0 ? " ★" : "");
+  el("timeStat").className = "stat" +
+    (t <= 10 ? " danger" : "") + (state.secretIndex >= 0 ? " paused" : "");
+}
 function updateHUD(){
   var hearts = "", i;
   for(i=0;i<3;i++) hearts += '<span class="heart'+(i<state.lives?"":" off")+'">♥</span>';
@@ -876,9 +999,21 @@ function updateHUD(){
   el("hudProg").textContent = state.programs;
   el("hudBits").textContent = state.bits;
   el("hudStage").textContent = STAGE_NAMES[stage()] + " · nv." + (stage()+1);
-  el("hudPower").textContent = state.power ? "BLASTER ATIVO ✦" : "Sem poder";
-  el("powerStat").className = "stat" + (state.power ? " on" : "");
+  if(state.superT > 0){
+    el("hudPower").textContent = "⚡ SUPER " + state.superT.toFixed(1) + "s";
+    el("powerStat").className = "stat super";
+  } else {
+    el("hudPower").textContent = state.power ? "BLASTER ATIVO ✦" : "Sem poder";
+    el("powerStat").className = "stat" + (state.power ? " on" : "");
+  }
   el("hudScore").textContent = state.score;
+  updateTimeHUD();
+}
+function updateSuperHUD(){
+  if(state.superT > 0){
+    el("hudPower").textContent = "⚡ SUPER " + state.superT.toFixed(1) + "s";
+    el("powerStat").className = "stat super";
+  } else updateHUD();
 }
 function renderLevelSelect(){
   var box = el("levelSelect");
@@ -886,14 +1021,19 @@ function renderLevelSelect(){
   LEVELS.forEach(function(lv, i){
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "lvlbtn" + (i === selectedLevel ? " sel" : "");
+    var locked = i >= unlockedLevels;
+    b.className = "lvlbtn" + (i === selectedLevel ? " sel" : "") + (locked ? " locked" : "");
+    b.disabled = locked;
     b.setAttribute("aria-pressed", i === selectedLevel ? "true" : "false");
-    b.innerHTML = "<b>Fase " + (i+1) + " · " + lv.name + "</b><span>" + lv.short + "</span>";
+    if(locked) b.setAttribute("aria-label", "Fase " + (i+1) + " travada: conclua a fase " + i + " para abrir");
+    b.innerHTML = locked
+      ? "<b>🔒 Fase " + (i+1) + " · " + lv.name + "</b><span>conclua a fase " + i + " para abrir</span>"
+      : "<b>Fase " + (i+1) + " · " + lv.name + "</b><span>" + lv.short + " · ⏱ " + fmtTime(lv.time || 120) + "</span>";
     b.addEventListener("click", function(){
       ensureAudio(); sfx.bit();
       selectedLevel = i;
       loadLevel(i, false);           /* prévia da fase atrás do menu */
-      el("overlaySub").textContent = lv.desc;
+      el("overlaySub").textContent = levelDesc(lv);
       el("btnPlay").textContent = "▶ Jogar fase " + (i+1);
       renderLevelSelect();
     });
@@ -906,8 +1046,8 @@ function showOverlay(kind){
       kicker = el("overlayKicker");
   ov.classList.remove("hidden");
   if(kind === "ready"){
-    kicker.textContent = ">_ " + LEVELS.length + " fases + portas secretas · escolha por onde começar";
-    sub.textContent = LEVELS[selectedLevel].desc;
+    kicker.textContent = ">_ " + LEVELS.length + " fases + portas secretas · conclua uma fase para abrir a próxima 🔓";
+    sub.textContent = levelDesc(LEVELS[selectedLevel]);
     rules.hidden = false; sel.hidden = false; fin.hidden = true;
     btn.textContent = "▶ Jogar fase " + (selectedLevel+1);
     renderLevelSelect();
@@ -920,6 +1060,7 @@ function showOverlay(kind){
     var next = LEVELS[state.levelIndex+1];
     kicker.textContent = ">_ fase " + (state.levelIndex+1) + " concluída ✓";
     sub.textContent = "Fase concluída, B-Linux!" +
+      " ⏱ Bônus de tempo: +" + state.lastTimeBonus + " (sobraram " + fmtTime(state.lastTimeLeft) + ")!" +
       (state.lastBonusLife ? " Ganhou +1 vida de bônus. ♥" : "") +
       " Próxima parada: Fase " + (state.levelIndex+2) + " · " + next.name + " (" + next.short + ")." +
       (next.fly ? " Segure pular para voar na nuvem! ☁" : "");
@@ -927,16 +1068,17 @@ function showOverlay(kind){
     btn.textContent = "▶ Próxima fase: " + next.name;
   } else if(kind === "win"){
     kicker.textContent = ">_ sistema limpo ✓";
-    sub.textContent = "Você zerou o B-Linux! 🎉 O Vírus Supremo foi deletado, o firewall abriu e o servidor ficou limpo e atualizado. Segredos encontrados: " +
+    sub.textContent = "Você zerou o B-Linux! 🎉 O Vírus Supremo foi deletado, a Sobrecarga foi dominada com o raio ⚡ e o gerador religou o sistema limpo e atualizado. ⏱ Bônus de tempo da última fase: +" + state.lastTimeBonus + " (sobraram " + fmtTime(state.lastTimeLeft) + ")! Segredos encontrados: " +
       state.secretsFound + " de " + LEVELS.length + " ★. Escolha uma fase para jogar de novo:";
-    selectedLevel = 0;
     sel.hidden = false;
-    btn.textContent = "▶ Jogar fase 1";
+    btn.textContent = "▶ Jogar fase " + (selectedLevel+1);
     renderLevelSelect();
   } else {
     kicker.textContent = ">_ game over";
-    sub.textContent = "Os vírus venceram na Fase " + (state.levelIndex+1) + " · " + level.name +
-      "… mas o B-Linux sempre volta com um backup. Tente de novo!";
+    sub.textContent = (state.overReason === "time"
+      ? "⏰ O tempo acabou na Fase " + (state.levelIndex+1) + " · " + level.name + "!"
+      : "Os vírus venceram na Fase " + (state.levelIndex+1) + " · " + level.name + "…") +
+      " Mas o B-Linux sempre volta com um backup. Tente de novo!";
     sel.hidden = true;
     btn.textContent = "↺ Tentar a fase " + (state.levelIndex+1) + " de novo";
   }
@@ -947,7 +1089,9 @@ function showOverlay(kind){
     '<div class="stat"><span class="k">Bits</span><span class="v">'+state.bits+'</span></div>'+
     '<div class="stat"><span class="k">Vírus deletados</span><span class="v">'+state.kills+'</span></div>'+
     '<div class="stat"><span class="k">Segredos ★</span><span class="v">'+state.secretsFound+' de '+LEVELS.length+'</span></div>'+
-    '<div class="stat"><span class="k">Tempo</span><span class="v">'+tempo+'</span></div>';
+    (kind === "over" ? "" :
+      '<div class="stat"><span class="k">⏱ Bônus de tempo</span><span class="v">+'+state.lastTimeBonus+'</span></div>')+
+    '<div class="stat"><span class="k">Tempo total</span><span class="v">'+tempo+'</span></div>';
 }
 function hideOverlay(){ el("overlay").classList.add("hidden"); }
 
@@ -985,7 +1129,12 @@ var sfx = {
   checkpoint:function(){ tone(880,1318,0.18,"sine",0.07); },
   secret:function(){ [659,784,988,1318,1568].forEach(function(f,i){ tone(f,f,0.2,"triangle",0.08,i*0.09); }); },
   win:function(){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,f,0.22,"square",0.06,i*0.14); }); },
-  lose:function(){ [494,440,349,262].forEach(function(f,i){ tone(f,f*0.94,0.26,"triangle",0.08,i*0.18); }); }
+  lose:function(){ [494,440,349,262].forEach(function(f,i){ tone(f,f*0.94,0.26,"triangle",0.08,i*0.18); }); },
+  super:function(){ tone(220,1760,0.45,"sawtooth",0.07); [880,1174,1568,2093].forEach(function(f,i){ tone(f,f,0.18,"square",0.06,0.08+i*0.09); }); },
+  zapGone:function(){ tone(1200,180,0.35,"sawtooth",0.05); },
+  cubeBreak:function(){ tone(170,55,0.2,"square",0.1); tone(1500,320,0.28,"sawtooth",0.055,0.02); tone(880,1760,0.2,"square",0.05,0.05); },
+  tick:function(urgent){ tone(urgent?1320:990, urgent?1320:990, 0.07, "square", 0.045); },
+  timeUp:function(){ [880,880,659,440].forEach(function(f,i){ tone(f,f*0.92,0.2,"square",0.07,i*0.17); }); }
 };
 
 /* ================= EFEITOS ================= */
@@ -1001,6 +1150,7 @@ function floater(x,y,text,color){
 
 /* ================= LÓGICA ================= */
 function damage(fromX){
+  if(state.superT > 0) return; /* Super B-Linux não perde poder ao encostar */
   if(player.invuln > 0 || state.mode !== "playing") return;
   if(state.power || stage() > 0){
     var hadPower = state.power;
@@ -1016,13 +1166,34 @@ function damage(fromX){
   }
 }
 function loseLife(){
-  state.lives--; state.power = false; state.evoPoints = 0;
+  state.lives--; state.power = false; state.evoPoints = 0; state.superT = 0;
   sfx.hurt(); updateHUD();
   if(state.lives <= 0){
-    state.mode = "over"; sfx.lose(); showOverlay("over");
+    state.mode = "over"; state.overReason = null; sfx.lose(); showOverlay("over");
     return;
   }
   respawn();
+}
+/* tempo zerou: perde 1 vida e recomeça a fase com o relógio cheio.
+   Desbloqueio e segredos já encontrados ficam como estão. */
+function timeUp(){
+  state.lives--; state.power = false; state.evoPoints = 0; state.superT = 0;
+  state.shake = 0.5;
+  sfx.timeUp();
+  if(state.lives <= 0){
+    state.mode = "over"; state.overReason = "time";
+    updateHUD(); sfx.lose(); showOverlay("over");
+    return;
+  }
+  if(snapshot){
+    state.score = snapshot.score; state.programs = snapshot.programs;
+    state.bits = snapshot.bits; state.kills = snapshot.kills;
+    state.secretsFound = Math.max(state.secretsFound, snapshot.secretsFound || 0);
+  }
+  loadLevel(state.levelIndex, false);
+  floater(player.x+player.w/2, player.y-26, "⏰ TEMPO ESGOTADO! -1 vida", "#ff5a6e");
+  floater(player.x+player.w/2, player.y-54, "Relógio cheio de novo: corre! ⏱", "#ffe9a8");
+  updateHUD();
 }
 function respawn(){
   setStageSize();
@@ -1044,6 +1215,11 @@ function respawn(){
     if(!hasUpdate && state.checkpoint)
       items.push({type:"update", x:level.checkpointX+90, y:GROUND_Y-62, w:40, h:40,
                   taken:false, idx:0, vy:0, pop:0});
+  }
+  /* morreu com o relógio quase zerado: um fôlego para não punir duas vezes */
+  if(state.secretIndex < 0 && state.timeLeft < 15){
+    state.timeLeft = 15; state.lastTickSec = 15;
+    floater(player.x+player.w/2, player.y-20, "⏱ Tempo extra!", "#39d5f0");
   }
   updateHUD();
 }
@@ -1094,15 +1270,39 @@ function killEnemy(e, byShot){
 }
 function solids(){
   var sol = level.grounds.concat(level.blocks);
+  /* cubo do cone ainda fechado é sólido, igual ao bloco "?":
+     dá para pousar em cima e ele barra de lado, mas só a
+     cabeçada por baixo (subindo) quebra e solta o raio */
+  if(level.lightning)
+    for(var i=0;i<level.lightning.length;i++)
+      if(level.lightning[i].mode === "cube") sol.push(level.lightning[i]);
   if(level.boss && level.boss.alive)
     sol.push({x:level.firewallX, y:0, w:20, h:GROUND_Y, firewall:true});
   return sol;
 }
-function hurtBoss(dmg, byShot){
+/* cabeçada no cubo do cone: ele quebra e o raio cai no chão
+   já saindo em disparada — some em 3,5s se ninguém pegar */
+function breakConeCube(lb){
+  var cx = lb.x + lb.w/2, cy = lb.y + lb.h/2;
+  lb.mode = "flee"; lb.t = 3.5;
+  lb.w = 44; lb.h = 52;
+  /* nasce no chão, um passo à frente do cubo, já em disparada:
+     o pinguim ainda está no ar da cabeçada, pousa e persegue.
+     catchT é a graça inicial para não ser pego no susto,
+     encostado em quem acabou de quebrar o cubo */
+  lb.x = lb.homeX + 46; lb.y = GROUND_Y - lb.h;
+  lb.vx = 465; lb.vy = -560; lb.hopT = 0.16; lb.catchT = 0.45;
+  state.shake = Math.max(state.shake, 0.22);
+  burst(cx, cy, "#ffc93c", 26, 320);
+  burst(cx, cy, "#ff8a1e", 18, 240);
+  floater(cx, cy - 46, "O raio fugiu! CORRA! ⚡", "#ffc93c");
+  sfx.cubeBreak();
+}
+function hurtBoss(dmg, byShot, bySuper){
   var b = level.boss;
   if(!b || !b.alive || b.invulnT > 0) return;
   b.active = true;
-  b.hp -= dmg; b.flash = 0.14; b.invulnT = byShot ? 0.08 : 0.55;
+  b.hp -= dmg; b.flash = 0.14; b.invulnT = bySuper ? 0.65 : (byShot ? 0.08 : 0.55);
   state.score += 50;
   burst(b.x+b.w/2, b.y+b.h/2, "#c39bff", 16, 300);
   if(b.hp <= 0){
@@ -1117,7 +1317,7 @@ function hurtBoss(dmg, byShot){
                 taken:false, idx:0, vy:0, pop:0});
     sfx.boom(); sfx.win();
   } else {
-    floater(b.x+b.w/2, b.y-16, byShot ? "Acertou! -1" : "Pisão! -2", "#cdb4ff");
+    floater(b.x+b.w/2, b.y-16, bySuper ? "⚡ Super impacto! -1" : (byShot ? "Acertou! -1" : "Pisão! -2"), bySuper ? "#ffc93c" : "#cdb4ff");
     if(byShot) sfx.boom(); else sfx.stomp();
   }
   updateHUD();
@@ -1143,6 +1343,34 @@ function step(dt){
   if(state.mode !== "playing") return;
   state.elapsed += dt*1000;
   if(state.bannerT > 0) state.bannerT -= dt;
+
+  /* --- relógio da fase: regressivo, pausa na fase secreta ★ --- */
+  if(state.secretIndex < 0){
+    state.timeLeft -= dt;
+    var tsec = Math.ceil(state.timeLeft);
+    if(tsec <= 10 && tsec >= 1 && tsec !== state.lastTickSec){
+      state.lastTickSec = tsec;
+      sfx.tick(tsec <= 3);
+    }
+    updateTimeHUD();
+  }
+
+  /* --- super poder: 8s de cabeça amarela destruindo vírus ao encostar --- */
+  if(state.superT > 0){
+    state.superT -= dt;
+    player.superTrailT = (player.superTrailT || 0) - dt;
+    if(player.superTrailT <= 0){
+      player.superTrailT = 0.045;
+      particles.push({x:player.x+player.w/2+(Math.random()-0.5)*player.w*0.9,
+        y:player.y+player.h*Math.random(), vx:-player.vx*0.3, vy:-60-Math.random()*90,
+        life:0.4, t:0, color:Math.random()<0.5 ? "#ffc93c" : "#fff3b0", r:2.5+Math.random()*3.5});
+    }
+    if(state.superT <= 0){
+      state.superT = 0;
+      floater(player.x+player.w/2, player.y-18, "Super poder acabou", "#ffe9a8");
+    }
+    updateSuperHUD();
+  }
 
   /* --- plataformas móveis (e carona do jogador) --- */
   for(i=0;i<level.platforms.length;i++){
@@ -1239,8 +1467,12 @@ function step(dt){
       if(player.vy >= 0 && prevBottom <= s.y + 14){
         player.y = s.y - player.h; player.vy = 0; player.onGround = true;
       } else if(player.vy < 0 && prevTop >= s.y + s.h - 14){
+        /* cabeçada por baixo, subindo: bloco "?" revela item,
+           cubo do cone quebra e solta o raio correndo */
         player.y = s.y + s.h; player.vy = 30;
-        if(s.content !== undefined && !s.used){
+        if(s.coneCube && s.mode === "cube"){
+          breakConeCube(s);
+        } else if(s.content !== undefined && !s.used){
           s.used = true; s.bump = 1;
           items.push({type:s.content, x:s.x+4, y:s.y-46, w:s.content==="update"?40:36, h:s.content==="update"?40:36,
                       taken:false, idx:Math.floor(Math.random()*8), vy:-170, pop:0.55});
@@ -1288,6 +1520,12 @@ function step(dt){
     burst(level.goalX+40, GROUND_Y-120, "#37e07a", 40, 380);
     burst(level.goalX+40, GROUND_Y-180, "#ffc93c", 30, 320);
     sfx.win();
+    /* sobra do relógio vira bônus: +10 por segundo */
+    state.lastTimeLeft = Math.max(0, state.timeLeft);
+    state.lastTimeBonus = Math.ceil(state.lastTimeLeft) * 10;
+    state.score += state.lastTimeBonus;
+    floater(level.goalX+40, GROUND_Y-216, "⏱ Bônus de tempo +" + state.lastTimeBonus, "#39d5f0");
+    unlockUpTo(state.levelIndex);
     if(state.levelIndex < LEVELS.length - 1){
       state.mode = "levelclear";
       state.score += 300 + state.lives*50;
@@ -1302,12 +1540,65 @@ function step(dt){
     return;
   }
 
+  /* relógio zerou (chegar no objetivo no mesmo instante salva) */
+  if(state.secretIndex < 0 && state.timeLeft <= 0){ timeUp(); return; }
+
   /* --- itens --- */
   for(i=0;i<items.length;i++){
     it = items[i];
     if(it.taken) continue;
     if(it.pop > 0){ it.pop -= dt; it.y += it.vy*dt; it.vy += 500*dt; continue; }
     if(overlap(player, it)) collect(it);
+  }
+
+  /* --- cubo do cone flutuante: andar por baixo ou encostar de
+         lado NÃO quebra — só a cabeçada no pulo, tratada na
+         colisão Y (breakConeCube). Aqui só corre o raio solto,
+         que some em 3,5s se não for pego --- */
+  if(level.lightning){
+    for(i=0;i<level.lightning.length;i++){
+      var lb = level.lightning[i];
+      if(lb.mode === "taken" || lb.mode === "gone") continue;
+      if(lb.mode === "cube") continue;
+      /* raio correndo: sai em disparada e depois mantém o ritmo,
+         pulando baixinho — dá para alcançar correndo e pulando.
+         Se o pinguim ficar muito para trás, o raio alivia um pouco
+         o passo (mas o relógio de 3,5s não perdoa quem enrola) */
+      lb.t -= dt;
+      if(lb.catchT > 0) lb.catchT -= dt;
+      var gap = lb.x - (player.x + player.w);
+      var cruise = gap > 45 ? 188 : 238;
+      lb.vx += (cruise - lb.vx) * Math.min(1, dt*(gap > 45 ? 5 : 2.6));
+      lb.x += lb.vx*dt;
+      lb.vy = Math.min(lb.vy + GRAV*0.92*dt, 1000);
+      lb.y += lb.vy*dt;
+      if(lb.y >= GROUND_Y - lb.h){
+        lb.y = GROUND_Y - lb.h; lb.vy = 0;
+        lb.hopT -= dt;
+        if(lb.hopT <= 0){ lb.vy = -410; lb.hopT = 0.2; }
+      }
+      if(Math.random() < 0.6)
+        particles.push({x:lb.x+Math.random()*lb.w, y:lb.y+Math.random()*lb.h,
+          vx:-90-Math.random()*70, vy:(Math.random()-0.5)*80,
+          life:0.32, t:0, color:"#ffc93c", r:2+Math.random()*2.5});
+      if(lb.t <= 0){
+        lb.mode = "gone";
+        burst(lb.x+lb.w/2, lb.y+lb.h/2, "#9fc3dd", 16, 200);
+        floater(lb.x+lb.w/2, lb.y-14, "O raio sumiu! ⚡", "#9fc3dd");
+        sfx.zapGone();
+        continue;
+      }
+      if(lb.catchT <= 0 && overlap(player, {x:lb.x-6, y:lb.y-6, w:lb.w+12, h:lb.h+18})){
+        lb.mode = "taken";
+        state.superT = 8;
+        state.score += 300;
+        state.shake = Math.max(state.shake, 0.3);
+        burst(player.x+player.w/2, player.y+player.h/2, "#ffc93c", 40, 380);
+        burst(player.x+player.w/2, player.y+player.h/2, "#fff3b0", 24, 280);
+        floater(player.x+player.w/2, player.y-24, "⚡ SUPER B-LINUX! 8s ⚡", "#ffc93c");
+        sfx.super(); updateHUD();
+      }
+    }
   }
 
   /* --- espinhos --- */
@@ -1345,6 +1636,11 @@ function step(dt){
     }
 
     if(overlap(player, e)){
+      if(state.superT > 0){
+        killEnemy(e, true);
+        burst(e.x+e.w/2, e.y+e.h/2, "#ffc93c", 14, 300);
+        continue;
+      }
       var stomp = player.vy > 130 && (player.y + player.h) - e.y < 26;
       if(stomp){
         killEnemy(e, false);
@@ -1404,6 +1700,12 @@ function step(dt){
         }
       }
       if(overlap(player, b)){
+        if(state.superT > 0){
+          if(b.invulnT <= 0) hurtBoss(1, true, true);
+          player.vy = -560;
+          player.vx = (player.x + player.w/2 < b.x + b.w/2 ? -1 : 1) * 220;
+          player.onGround = false;
+        } else {
         var bossStomp = player.vy > 130 && (player.y + player.h) - b.y < 34;
         if(bossStomp){
           if(b.invulnT <= 0) hurtBoss(2, false);
@@ -1412,6 +1714,7 @@ function step(dt){
           player.invuln = Math.max(player.invuln, 0.45);
         } else {
           damage(b.x + b.w/2);
+        }
         }
       }
     }
@@ -1890,6 +2193,146 @@ function drawItems(){
     }
   }
 }
+function drawConeIcon(cx, baseY, s){
+  /* cone de trânsito laranja/branco, marca do cubo */
+  ctx.save();
+  ctx.translate(cx, baseY); ctx.scale(s, s);
+  /* base do cone */
+  ctx.fillStyle = "#c24e00"; rr(-17,-6,34,7,3); ctx.fill();
+  ctx.fillStyle = "#e85d04"; rr(-17,-8,34,5,2.5); ctx.fill();
+  /* corpo do cone */
+  var g = ctx.createLinearGradient(-13,0,13,0);
+  g.addColorStop(0,"#ff8a1e"); g.addColorStop(0.5,"#ff6a00"); g.addColorStop(1,"#d94f00");
+  function conePath(){
+    ctx.beginPath();
+    ctx.moveTo(-4.5,-34); ctx.quadraticCurveTo(0,-37.5,4.5,-34);
+    ctx.lineTo(13,-6); ctx.lineTo(-13,-6); ctx.closePath();
+  }
+  ctx.fillStyle = g; conePath(); ctx.fill();
+  /* faixas brancas + sombra lateral */
+  ctx.save(); conePath(); ctx.clip();
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(-14,-25,28,6);
+  ctx.fillRect(-14,-14,28,6);
+  ctx.fillStyle = "rgba(0,0,0,0.14)"; ctx.fillRect(3,-38,11,34);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(122,45,0,0.75)"; ctx.lineWidth = 1.6;
+  conePath(); ctx.stroke();
+  ctx.restore();
+}
+function drawLightning(){
+  if(!level.lightning) return;
+  for(var i=0;i<level.lightning.length;i++){
+    var lb = level.lightning[i];
+    if(lb.mode === "taken" || lb.mode === "gone") continue;
+    var x = lb.x - camX, y = lb.y;
+    if(x+lb.w < -80 || x > VW+80) continue;
+    var pulse = 0.5 + Math.sin(timeMs/150 + lb.phase)*0.5;
+    ctx.save();
+    if(lb.mode === "cube"){
+      /* cubo FLUTUANDO acima do pinguim, cone desenhado na frente;
+         treme de leve quando ele chega perto — é pra pular e
+         bater a cabeça por baixo, igual ao bloco "?" */
+      var near = Math.abs((player.x+player.w/2) - (lb.x+28)) < 240;
+      if(near) x += Math.sin(timeMs/28 + lb.phase)*1.6;
+      ctx.fillStyle = "rgba(255,170,40,"+(0.16+pulse*0.18)+")";
+      ellipse(x+28, y+30, 46+pulse*7, 42+pulse*7); ctx.fill();
+      /* sombra no chão, bem embaixo do cubo suspenso */
+      ctx.fillStyle = "rgba(0,0,0,0.26)"; ellipse(x+29, GROUND_Y-2, 36, 6); ctx.fill();
+      /* face de cima */
+      ctx.fillStyle = "#ffd95e";
+      ctx.beginPath(); ctx.moveTo(x,y+12); ctx.lineTo(x+12,y); ctx.lineTo(x+56,y); ctx.lineTo(x+44,y+12); ctx.closePath(); ctx.fill();
+      /* face do lado */
+      ctx.fillStyle = "#b35f04";
+      ctx.beginPath(); ctx.moveTo(x+44,y+12); ctx.lineTo(x+56,y); ctx.lineTo(x+56,y+44); ctx.lineTo(x+44,y+56); ctx.closePath(); ctx.fill();
+      /* face da frente */
+      var g = ctx.createLinearGradient(0,y+12,0,y+56);
+      g.addColorStop(0,"#ffb03a"); g.addColorStop(1,"#e07b06");
+      ctx.fillStyle = g; rr(x,y+12,44,44,5); ctx.fill();
+      ctx.strokeStyle = "rgba(122,77,0,0.85)"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x,y+12); ctx.lineTo(x+12,y); ctx.lineTo(x+56,y);
+      ctx.lineTo(x+56,y+44); ctx.lineTo(x+44,y+56); ctx.lineTo(x,y+56);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x,y+12); ctx.lineTo(x+44,y+12); ctx.lineTo(x+44,y+56);
+      ctx.stroke();
+      /* rebites nos cantos */
+      ctx.fillStyle = "#8a4d00";
+      [[x+6,y+18],[x+38,y+18],[x+6,y+50],[x+38,y+50]].forEach(function(p){
+        ellipse(p[0],p[1],2.4,2.4); ctx.fill();
+      });
+      /* faísca do que está dentro, vazando pelas frestas */
+      ctx.strokeStyle = "rgba(255,243,176,"+(0.45+pulse*0.55)+")";
+      ctx.lineWidth = 2; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x+4,y+30); ctx.lineTo(x+10,y+34); ctx.lineTo(x+5,y+40);
+      ctx.moveTo(x+40,y+26); ctx.lineTo(x+35,y+31); ctx.lineTo(x+40,y+37);
+      ctx.stroke();
+      drawConeIcon(x+22, y+52, 1.02);
+      /* aviso + setinhas subindo embaixo do cubo: pule e
+         bata a cabeça por baixo para soltar o raio */
+      var bob = Math.sin(timeMs/240 + lb.phase)*3;
+      ctx.font = "900 13px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(6,18,28,0.85)"; ctx.lineWidth = 4;
+      ctx.strokeText("BATA A CABEÇA! ⚡", x+28, y-12+bob);
+      ctx.fillStyle = "#ffc93c";
+      ctx.fillText("BATA A CABEÇA! ⚡", x+28, y-12+bob);
+      ctx.font = "900 15px ui-monospace, monospace";
+      for(var ch=0;ch<2;ch++){
+        ctx.globalAlpha = 0.35 + pulse*0.55 - ch*0.22;
+        ctx.fillStyle = "#ffc93c";
+        ctx.fillText("▲", x+28, y+74+ch*15-bob);
+      }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "left";
+    } else {
+      /* o raio correndo: disparada com faíscas, some em 3,5s;
+         na graça inicial (catchT) fica meio transparente */
+      if(lb.t < 0.9 && Math.floor(timeMs/110)%2 === 0) ctx.globalAlpha = 0.35;
+      else if(lb.catchT > 0) ctx.globalAlpha = 0.6;
+      var bcx = x+lb.w/2, bcy = y+lb.h/2;
+      ctx.fillStyle = "rgba(255,201,60,"+(0.24+pulse*0.26)+")";
+      ellipse(bcx, bcy, 42+pulse*8, 46+pulse*8); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.28)"; ellipse(bcx, GROUND_Y-2, 24, 5); ctx.fill();
+      /* linhas de velocidade */
+      ctx.strokeStyle = "rgba(255,233,168,0.8)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for(var s2=0;s2<3;s2++){
+        var ly = y+12+s2*14, len = 16+((timeMs/9+s2*37)%18);
+        ctx.beginPath(); ctx.moveTo(x-6, ly); ctx.lineTo(x-6-len, ly); ctx.stroke();
+      }
+      /* corpo do raio */
+      ctx.save();
+      ctx.translate(bcx, bcy); ctx.rotate(0.14);
+      var bg = ctx.createLinearGradient(0,-26,0,26);
+      bg.addColorStop(0,"#ffe066"); bg.addColorStop(1,"#f0a50f");
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(6,-26); ctx.lineTo(-13,4); ctx.lineTo(-2,4);
+      ctx.lineTo(-7,26); ctx.lineTo(14,-6); ctx.lineTo(2,-6);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 2.5; ctx.stroke();
+      /* olhinho determinado fugindo */
+      ctx.fillStyle = "#fff"; ellipse(3,-13,5,6); ctx.fill();
+      ctx.fillStyle = "#3a2700"; ellipse(5,-12,2.4,3); ctx.fill();
+      ctx.strokeStyle = "#3a2700"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-3,-21); ctx.lineTo(8,-17); ctx.stroke();
+      ctx.restore();
+      ctx.font = "900 11px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(6,18,28,0.85)"; ctx.lineWidth = 4;
+      ctx.strokeText("CORRA!", bcx, y-12);
+      ctx.fillStyle = "#fff3b0";
+      ctx.fillText("CORRA!", bcx, y-12);
+      ctx.textAlign = "left";
+      /* barrinha do tempo até sumir */
+      var frac = Math.max(0, lb.t/3.5);
+      ctx.fillStyle = "rgba(6,18,28,0.8)"; rr(x-4, y+lb.h+6, lb.w+8, 8, 4); ctx.fill();
+      ctx.fillStyle = frac < 0.3 ? "#ff5a6e" : "#ffc93c";
+      if(frac > 0){ rr(x-4, y+lb.h+6, Math.max(8, (lb.w+8)*frac), 8, 4); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+}
 function drawEnemy(e){
   var x = e.x - camX, y = e.y;
   if(x+e.w < -40 || x > VW+40) return;
@@ -2064,6 +2507,28 @@ function drawPenguin(){
   ctx.scale(p.face*(1+sq*0.55), 1-sq*0.7);
   ctx.translate(0, -bob);
 
+  var sup = state.superT > 0;
+  var supBlink = sup && state.superT < 2 && Math.floor(timeMs/140)%2 === 0;
+  if(sup){
+    /* aura de chamas douradas pulsando (pisca nos últimos 2s) */
+    var ap = 0.5 + Math.sin(timeMs/110)*0.5;
+    ctx.save();
+    ctx.globalAlpha = supBlink ? 0.25 : 0.55 + ap*0.3;
+    ctx.fillStyle = "#ffc93c";
+    for(var fi=0; fi<7; fi++){
+      var fx = -w*0.55 + fi*(w*0.185);
+      var fh = h*(0.75 + ap*0.35) * (1 - Math.abs(fi-3)*0.13);
+      ctx.beginPath();
+      ctx.moveTo(fx, -h*0.05);
+      ctx.quadraticCurveTo(fx - w*0.1, -fh*0.55, fx + Math.sin(timeMs/90+fi*1.7)*w*0.07, -fh);
+      ctx.quadraticCurveTo(fx + w*0.16, -fh*0.5, fx + w*0.15, -h*0.05);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = supBlink ? 0.18 : 0.35 + ap*0.25;
+    ctx.fillStyle = "#fff3b0";
+    ellipse(0, -h*0.55, w*0.85, h*0.62); ctx.fill();
+    ctx.restore();
+  }
   var bodyC, bodyD;
   if(power){ bodyC = "#37c95e"; bodyD = "#128a43"; }
   else if(st === 2){ bodyC = "#1faa8c"; bodyD = "#0d7a68"; }
@@ -2166,6 +2631,40 @@ function drawPenguin(){
     /* lencinho de instalado */
     ctx.fillStyle = "#ffc93c";
     ctx.beginPath(); ctx.moveTo(-w*0.3,-h*0.68); ctx.lineTo(w*0.34,-h*0.68); ctx.lineTo(w*0.05,-h*0.5); ctx.closePath(); ctx.fill();
+  }
+
+  /* cabeça amarela brilhando de Super Saiyajin */
+  if(sup){
+    ctx.save();
+    if(supBlink) ctx.globalAlpha = 0.35;
+    var hg2 = ctx.createLinearGradient(0,-h*1.25,0,-h*0.6);
+    hg2.addColorStop(0,"#fff3b0"); hg2.addColorStop(0.55,"#ffd93c"); hg2.addColorStop(1,"#f5a623");
+    ctx.fillStyle = hg2;
+    /* cabelo espetado para cima */
+    for(var si=0; si<5; si++){
+      var sx2 = -w*0.42 + si*(w*0.22);
+      var sh2 = h*(0.34 - Math.abs(si-2)*0.055);
+      ctx.beginPath();
+      ctx.moveTo(sx2, -h*0.92);
+      ctx.quadraticCurveTo(sx2 + w*0.02, -h*0.92-sh2, sx2 + w*0.13, -h*0.92-sh2*0.96);
+      ctx.quadraticCurveTo(sx2 + w*0.12, -h*0.92-sh2*0.35, sx2 + w*0.2, -h*0.9);
+      ctx.closePath(); ctx.fill();
+    }
+    /* topo da cabeça dourado */
+    ctx.beginPath();
+    ctx.moveTo(-w*0.5,-h*0.72);
+    ctx.bezierCurveTo(-w*0.52,-h*1.0, w*0.52,-h*1.0, w*0.5,-h*0.72);
+    ctx.bezierCurveTo(w*0.3,-h*0.84, -w*0.3,-h*0.84, -w*0.5,-h*0.72);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    /* faíscas ao redor da cabeça */
+    ctx.fillStyle = "#fff3b0"; ctx.font = "900 " + Math.round(13*u) + "px sans-serif";
+    ctx.textAlign = "center";
+    for(var ki=0; ki<3; ki++){
+      var ka = timeMs/240 + ki*2.1;
+      ctx.fillText("⚡", Math.cos(ka)*w*0.72, -h*0.88 + Math.sin(ka)*h*0.16);
+    }
+    ctx.textAlign = "left";
   }
 
   /* nadadeira de trás */
@@ -2291,8 +2790,9 @@ function drawBanner(){
   ctx.textAlign = "center";
   ctx.fillStyle = level.theme.signText;
   ctx.font = "800 15px ui-monospace, Consolas, monospace";
-  ctx.fillText(level.secret ? "★ FASE SECRETA — FORA DO MAPA ★" :
-    "> FASE " + (state.levelIndex+1) + " DE " + LEVELS.length + (level.fly ? " · VOO NA NUVEM ☁" : ""),
+  ctx.fillText(level.secret ? "★ FASE SECRETA — TEMPO PAUSADO ★" :
+    "> FASE " + (state.levelIndex+1) + " DE " + LEVELS.length +
+    (level.fly ? " · VOO NA NUVEM ☁" : "") + " · ⏱ " + fmtTime(level.timeLimit),
     VW/2, y+30);
   ctx.fillStyle = "#eaf6ff"; ctx.font = "900 34px sans-serif";
   ctx.fillText(level.name, VW/2, y+68);
@@ -2313,6 +2813,7 @@ function draw(){
   drawDoors();
   drawHazards();
   drawItems();
+  drawLightning();
   for(var i=0;i<enemies.length;i++) if(enemies[i].alive) drawEnemy(enemies[i]);
   drawBoss();
   drawShots();
@@ -2373,6 +2874,56 @@ el("btnSound").addEventListener("click", function(){
   if(soundOn){ ensureAudio(); sfx.bit(); }
 });
 
+/* Acesso de teste do criador (discreto, não anunciado na tela):
+   no seletor de fases, digitar P-E-D-R-O ou tocar 5 vezes seguidas
+   no título abre todas as fases e salva como progresso normal.
+   Sem o código, o desbloqueio progressivo continua igual. */
+var testToastTimer = 0;
+function unlockAllForTest(){
+  ensureAudio();
+  unlockedLevels = LEVELS.length;
+  try{ window.localStorage.setItem(UNLOCK_KEY, String(unlockedLevels)); }catch(e){}
+  selectedLevel = LEVELS.length - 1;   /* já deixa a fase 9 pronta p/ testar */
+  loadLevel(selectedLevel, false);     /* prévia da fase atrás do menu */
+  el("overlaySub").textContent = levelDesc(LEVELS[selectedLevel]);
+  el("btnPlay").textContent = "▶ Jogar fase " + (selectedLevel+1);
+  renderLevelSelect();
+  var toast = el("testToast");
+  toast.textContent = "Modo teste: todas as fases abertas ⚡";
+  toast.hidden = false;
+  /* força o reflow para a transição de entrada funcionar */
+  void toast.offsetWidth;
+  toast.classList.add("show");
+  window.clearTimeout(testToastTimer);
+  testToastTimer = window.setTimeout(function(){
+    toast.classList.remove("show");
+    window.setTimeout(function(){ toast.hidden = true; }, 300);
+  }, 3500);
+  sfx.super();
+}
+var secretBuffer = "", secretLastKeyAt = 0;
+function feedSecretKey(letter){
+  var now = Date.now();
+  if(now - secretLastKeyAt > 4000) secretBuffer = "";
+  secretLastKeyAt = now;
+  secretBuffer = (secretBuffer + letter).slice(-5);
+  if(secretBuffer === "PEDRO"){
+    secretBuffer = "";
+    unlockAllForTest();
+  }
+}
+var titleTaps = 0, titleLastTapAt = 0;
+el("gameTitle").addEventListener("click", function(){
+  if(state.mode !== "ready" && state.mode !== "win") return;
+  var now = Date.now();
+  titleTaps = (now - titleLastTapAt > 2000) ? 1 : titleTaps + 1;
+  titleLastTapAt = now;
+  if(titleTaps >= 5){
+    titleTaps = 0;
+    unlockAllForTest();
+  }
+});
+
 var KEYMAP = {
   ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right",
   ArrowUp:"jump", KeyW:"jump", Space:"jump",
@@ -2380,13 +2931,19 @@ var KEYMAP = {
   KeyX:"shoot", KeyF:"shoot", KeyJ:"shoot", KeyK:"shoot"
 };
 document.addEventListener("keydown", function(ev){
+  /* no seletor de fases, as letras alimentam o código de teste
+     (inclusive o P, que durante o jogo pausa) */
+  if((state.mode === "ready" || state.mode === "win") && ev.code.indexOf("Key") === 0){
+    feedSecretKey(ev.code.slice(3));
+    return;
+  }
   if(ev.code === "KeyP" || ev.code === "Escape"){ togglePause(); return; }
   if(state.mode === "ready" || state.mode === "win"){
-    var digit = ["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8"].indexOf(ev.code);
-    if(digit >= 0 && digit < LEVELS.length){
+    var digit = ["Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9"].indexOf(ev.code);
+    if(digit >= 0 && digit < LEVELS.length && digit < unlockedLevels){
       selectedLevel = digit;
       loadLevel(digit, false);
-      el("overlaySub").textContent = LEVELS[digit].desc;
+      el("overlaySub").textContent = levelDesc(LEVELS[digit]);
       el("btnPlay").textContent = "▶ Jogar fase " + (digit+1);
       renderLevelSelect();
       return;
@@ -2449,6 +3006,11 @@ window.__blinux = {
   get level(){ return level; },
   get boss(){ return level ? level.boss : null; },
   levels: LEVELS.length,
+  get unlocked(){ return unlockedLevels; },
+  get superT(){ return state.superT; },
+  get timeLeft(){ return state.timeLeft; },
+  get lightning(){ return level ? level.lightning : null; },
+  step: step,
   secretLevels: SECRET_LEVELS.length,
   get secretIndex(){ return state.secretIndex; },
   get keys(){ return keys; },
