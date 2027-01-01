@@ -745,6 +745,24 @@ var SECRET_LEVELS = [
   hearts:[[2050,412]],
   bits:[[300,404,6,46,1],[1300,404,6,46,0],[1760,404,5,46,1],[2380,294,4,44,0]],
   enemies:[["ransomware",900,820,1000,68],["virus",1900,1820,2000,76],["spam",2450,2360,2540,90,280]]
+},
+{
+  /* Local secreto da fase 9: entrada com pulo duplo bem no inicio.
+     Conteudo a definir pelo Pedro; por enquanto sala reservada. */
+  name:"Local Secreto", secret:true,
+  desc:"Local secreto · em breve, novidades aqui!",
+  goalLabel:"", worldW:1400, checkpointX:700, goalX:99999,
+  exitDoor:{x:1180, y:460},
+  theme:{ bg:["#12082e","#1d0f4a","#08041a"], ground:["#2c1a63","#20134a","#120a2e"],
+          top:"#b78cff", accent:"#b78cff", signText:"#e3ccff",
+          binary:"rgba(183,140,255,0.14)", deco:"core" },
+  grounds:[[-60,1520]],
+  platforms:[[420,340,180,"chip"],[720,260,180,"chip"]],
+  blocks:[],
+  signs:[[260,"★ Local secreto!","em breve..."],[980,"Saída logo ali","volte por ela →"]],
+  hazards:[], programs:[], updates:[], hearts:[],
+  bits:[[460,284,5,44,1],[760,204,5,44,1]],
+  enemies:[]
 }
 ];
 
@@ -1437,6 +1455,10 @@ function step(dt){
       /* pulo duplo: apertar pular de novo no ar */
       player.airJumps--; player.jumpBuffer = 0;
       player.vy = -790; player.squash = -0.22; sfx.jump();
+      if(state.levelIndex === 8 && state.secretIndex < 0 && player.x < 150){
+        enterSecret({x:90, y:GROUND_Y, secret:4, name:"Local Secreto", used:false});
+        return;
+      }
       burst(player.x+player.w/2, player.y+player.h, "rgba(140,220,255,0.95)", 10, 150);
     }
     if(player.dropTimer > 0) player.dropTimer -= dt;
