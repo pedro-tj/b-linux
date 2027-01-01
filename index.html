@@ -280,7 +280,6 @@
           <div class="levels" id="levelSelect" role="group" aria-label="Escolha a fase"></div>
           <div class="finalstats" id="finalStats" hidden></div>
           <button class="bigbtn" id="btnPlay" type="button">▶ Jogar</button>
-          <p class="keys" id="padDebug"></p>
           <p class="keys">
             <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> andar ·
             <kbd>Espaço</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> pular ·
@@ -2873,10 +2872,6 @@ function pollGamepad(){
     else playAction();
   }
   padPrev = now;
-  var pressed = [];
-  for(var b=0;b<gp.buttons.length;b++){ if(gp.buttons[b].pressed) pressed.push(b); }
-  var dbg = document.getElementById("padDebug");
-  if(dbg) dbg.textContent = pressed.length ? ("🎮 botões apertados: " + pressed.join(", ")) : "";
 }
 
 function frame(ts){
