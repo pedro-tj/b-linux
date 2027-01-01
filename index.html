@@ -2851,9 +2851,9 @@ function pollGamepad(){
     left:  btn(14) || ax < -0.4,
     right: btn(15) || ax >  0.4,
     down:  btn(13) || ay >  0.6,
-    jump:  btn(0) || btn(3),
+    jump:  btn(0),
     shoot: btn(1) || btn(5) || btn(7),
-    run:   btn(2) || btn(4),
+    run:   btn(3) || btn(2) || btn(4),
     start: btn(9)
   };
   ["left","right","down","jump","shoot","run"].forEach(function(k){
