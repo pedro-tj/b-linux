@@ -265,7 +265,7 @@
     <div class="overlay" id="overlay">
       <div class="card">
         <div class="txt">
-          <span class="kicker" id="overlayKicker">&gt;_ 9 fases + portas secretas · conclua uma fase para abrir a próxima 🔓</span>
+          <span class="kicker" id="overlayKicker">&gt;_ fases + portas secretas · conclua uma fase para abrir a próxima 🔓</span>
           <h1 id="gameTitle"><span class="b">B</span>-LINUX</h1>
           <p class="sub" id="overlaySub">O pinguim do BigLinux entrou no computador para limpar o sistema. Atravesse a placa-mãe, instale programas, pegue atualizações e detone os vírus até o servidor!</p>
           <ul class="rules" id="overlayRules">
@@ -280,6 +280,7 @@
           <div class="levels" id="levelSelect" role="group" aria-label="Escolha a fase"></div>
           <div class="finalstats" id="finalStats" hidden></div>
           <button class="bigbtn" id="btnPlay" type="button">▶ Jogar</button>
+          <p class="keys"><a href="https://www.youtube.com/@pedro_bezerra" target="_blank" rel="noopener" style="color:#ff6b5e;font-weight:700;text-decoration:none">▶ Canal Pedro Bezerra no YouTube</a></p>
           <p class="keys" id="padDebug"></p>
           <p class="keys">
             <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> andar ·
@@ -2817,6 +2818,7 @@ function draw(){
     ctx.translate((Math.random()-0.5)*m, (Math.random()-0.5)*m);
   }
   drawBackground();
+  drawBillboard();
   drawGround();
   drawPlatforms();
   drawBlocks();
@@ -2834,6 +2836,32 @@ function draw(){
   ctx.restore();
   drawBanner();
   drawPaused();
+}
+
+
+/* placa do canal no fundo (outdoor discreto, parallax) */
+function drawBillboard(){
+  var spacing = 1500, w = 300, h = 86;
+  var start = Math.floor((camX*0.45) / spacing) - 1;
+  for(var i=start;i<start+3;i++){
+    var x = i*spacing - camX*0.45 + 420;
+    if(x + w < -40 || x > VW + 40) continue;
+    var y = 64;
+    ctx.fillStyle = "rgba(10,30,50,0.55)";
+    ctx.fillRect(x + w/2 - 5, y + h, 10, 120);
+    ctx.fillStyle = "rgba(8,24,42,0.88)"; rr(x, y, w, h, 12); ctx.fill();
+    ctx.strokeStyle = "rgba(120,200,255,0.55)"; ctx.lineWidth = 2; rr(x, y, w, h, 12); ctx.stroke();
+    /* botao play vermelho */
+    ctx.fillStyle = "#e62117"; rr(x+18, y+24, 54, 38, 9); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath();
+    ctx.moveTo(x+38, y+34); ctx.lineTo(x+38, y+52); ctx.lineTo(x+56, y+43);
+    ctx.closePath(); ctx.fill();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 25px sans-serif";
+    ctx.fillText("Pedro Bezerra", x+86, y+40);
+    ctx.fillStyle = "#9fd4ff"; ctx.font = "700 17px sans-serif";
+    ctx.fillText("no YouTube · conserto e Linux", x+86, y+66);
+  }
 }
 
 /* ================= LOOP ================= */
